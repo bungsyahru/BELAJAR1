@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Interaktif: Penerapan SOP BMT Marhamah (AI Enhanced)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Islamic Finance Professional (Emerald Green, Warm Sand, Slate) -->
+    <!-- Application Structure Plan:
+         1. Dashboard: Ringkasan metrik keuangan & akses cepat.
+         2. Profil & Struktur: Visi, misi, dan hierarki organisasi.
+         3. Produk & Layanan: Katalog produk simpanan & pembiayaan.
+         4. Panduan SOP: Panduan prosedural untuk CS.
+         5. Analisis Data ZISWAF: Visualisasi perolehan dana sosial.
+         6. ✨ Laboratorium AI: Fitur baru yang ditenagai Gemini API untuk analisis data dan simulasi pelatihan CS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        stone: {
+                            50: '#fafaf9',
+                            100: '#f5f5f4',
+                            200: '#e7e5e4',
+                            800: '#292524',
+                        },
+                        gold: {
+                            500: '#d97706',
+                            600: '#b45309',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Segoe UI', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #fafaf9; color: #292524; }
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 600px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 300px; 
+            max-height: 400px; 
+        }
+        @media (min-width: 768px) { .chart-container { height: 350px; } }
+        
+        .nav-item.active {
+            border-bottom: 3px solid #059669;
+            color: #064e3b;
+            font-weight: 600;
+        }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .chat-bubble-ai { background-color: #f1f5f9; border-radius: 12px 12px 12px 2px; }
+        .chat-bubble-user { background-color: #d1fae5; border-radius: 12px 12px 2px 12px; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white shadow-sm border-b border-stone-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center gap-2">
+                        <div class="w-8 h-8 bg-emerald-700 rounded-full flex items-center justify-center text-white font-bold text-lg">M</div>
+                        <span class="font-bold text-xl text-emerald-900 tracking-tight">BMT Marhamah <span class="text-sm font-normal text-stone-500 hidden sm:inline">| Interaktif AI</span></span>
+                    </div>
+                </div>
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-6 items-center">
+                    <button onclick="app.navigate('dashboard')" id="nav-dashboard" class="nav-item px-1 pt-1 text-sm font-medium text-stone-500 hover:text-emerald-700 transition-colors">Beranda</button>
+                    <button onclick="app.navigate('profile')" id="nav-profile" class="nav-item px-1 pt-1 text-sm font-medium text-stone-500 hover:text-emerald-700 transition-colors">Profil</button>
+                    <button onclick="app.navigate('products')" id="nav-products" class="nav-item px-1 pt-1 text-sm font-medium text-stone-500 hover:text-emerald-700 transition-colors">Produk</button>
+                    <button onclick="app.navigate('sop')" id="nav-sop" class="nav-item px-1 pt-1 text-sm font-medium text-stone-500 hover:text-emerald-700 transition-colors">SOP</button>
+                    <button onclick="app.navigate('analytics')" id="nav-analytics" class="nav-item px-1 pt-1 text-sm font-medium text-stone-500 hover:text-emerald-700 transition-colors">ZISWAF</button>
+                    <button onclick="app.navigate('gemini')" id="nav-gemini" class="nav-item px-1 pt-1 text-sm font-medium text-emerald-600 hover:text-emerald-800 transition-colors flex items-center gap-1">✨ Laboratorium AI</button>
+                </div>
+                <!-- Mobile Menu Button -->
+                <div class="flex items-center md:hidden">
+                    <button onclick="app.toggleMobileMenu()" class="text-stone-500 hover:text-emerald-700 focus:outline-none text-2xl">☰</button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-stone-100 px-4 py-4 space-y-2">
+            <button onclick="app.navigate('dashboard')" class="block w-full text-left py-2 text-stone-600">Beranda</button>
+            <button onclick="app.navigate('profile')" class="block w-full text-left py-2 text-stone-600">Profil</button>
+            <button onclick="app.navigate('products')" class="block w-full text-left py-2 text-stone-600">Produk</button>
+            <button onclick="app.navigate('sop')" class="block w-full text-left py-2 text-stone-600">SOP</button>
+            <button onclick="app.navigate('analytics')" class="block w-full text-left py-2 text-stone-600">ZISWAF</button>
+            <button onclick="app.navigate('gemini')" class="block w-full text-left py-2 text-emerald-600 font-bold">✨ Laboratorium AI</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content" class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Views injected here -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-stone-200 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-sm text-stone-400">BMT Marhamah Wonosobo Cabang Leksono &copy; 2019 - Edisi Interaktif Gemini AI 2024</p>
+        </div>
+    </footer>
+
+    <script>
+        const apiKey = ""; // Disediakan oleh environment runtime
+
+        const app = {
+            state: {
+                currentView: 'dashboard',
+                activeSopCategory: 'layanan',
+                productsFilter: 'all',
+                chatHistory: [],
+                simulationMode: false,
+                simScenario: null,
+                simHistory: []
+            },
+
+            data: {
+                financials: { assets: "177.1 M", savings: "150.5 M", financing: "137.5 M", shu: "1.3 M", year: "2017" },
+                vision: "Terbangunnya keluarga sakinah, yang maju secara ekonomi dengan pengelolaan keuangan secara syariah.",
+                missions: [
+                    "Memfasilitasi berbagai kegiatan yang mendorong terwujudnya sakinah.",
+                    "Meningkatkan kualitas perekonomian keluarga sakinah dengan bertransaksi secara syariah.",
+                    "Memfasilitasi pengembangan ekonomi mikro berbasis keluarga sakinah melalui pembiayaan modal kerja dan investasi.",
+                    "Menyusun dan melaksanakan program pemberdayaan ekonomi dan sosial secara integral dan komprehensif."
+                ],
+                products: [
+                    { type: 'simpanan', name: 'Simpanan Ukhuwah', desc: 'Simpanan lembaga/perusahaan. Setoran awal Rp 100rb. Akad Mudharabah.' },
+                    { type: 'simpanan', name: 'Simpanan Ummat', desc: 'Simpanan umum anggota. Setoran awal Rp 100rb, selanjutnya min Rp 5rb.' },
+                    { type: 'simpanan', name: 'Simpanan Berjangka', desc: 'Investasi berjangka (Deposito) 3-12 bln. Min Rp 1jt.' },
+                    { type: 'pembiayaan', name: 'Pembiayaan Murabahah', desc: 'Jual beli margin disepakati. Untuk modal kerja/konsumsi.' },
+                    { type: 'pembiayaan', name: 'Pembiayaan Musyarakah', desc: 'Kerjasama modal usaha (Syirkah). Bagi hasil keuntungan/kerugian.' }
+                ],
+                zisData: {
+                    labels: ['Zakat', 'Infaq', 'Wakaf', 'Dana Bencana'],
+                    perolehan2016: [429727831, 1102171847, 86834483, 22703400],
+                    perolehan2017: [379976866, 910592188, 410667111, 16806000]
+                },
+                sops: {
+                    layanan: { title: "Layanan Tatap Muka", icon: "👋", steps: ["Segera berdiri, ucapkan salam & senyum.", "Mempersilahkan duduk dengan isyarat tangan.", "Sebut nama anggota & fokus.", "Jelaskan produk dengan senang hati."] },
+                    telepon: { title: "Etika Telepon", icon: "📞", steps: ["Angkat maks 3 dering.", "Ucapkan salam & identitas diri.", "Tanya identitas penelpon dengan sopan.", "Tunggu penelpon menutup lebih dulu."] },
+                    penampilan: { title: "Standar Penampilan", icon: "🧕", steps: ["Bedak & lipstick warna lembut.", "Aksesoris maks 5 titik.", "Pakaian busana muslim sesuai kaidah.", "Sepatu bertumit 1-7cm."] }
+                }
+            },
+
+            init: function() {
+                this.navigate('dashboard');
+            },
+
+            navigate: function(viewId) {
+                this.state.currentView = viewId;
+                document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                const nav = document.getElementById(`nav-${viewId}`);
+                if(nav) nav.classList.add('active');
+                document.getElementById('mobile-menu').classList.add('hidden');
+
+                const main = document.getElementById('main-content');
+                main.innerHTML = '';
+                
+                switch(viewId) {
+                    case 'dashboard': this.renderDashboard(main); break;
+                    case 'profile': this.renderProfile(main); break;
+                    case 'products': this.renderProducts(main); break;
+                    case 'sop': this.renderSOP(main); break;
+                    case 'analytics': this.renderAnalytics(main); break;
+                    case 'gemini': this.renderGemini(main); break;
+                }
+            },
+
+            toggleMobileMenu: function() {
+                document.getElementById('mobile-menu').classList.toggle('hidden');
+            },
+
+            renderDashboard: function(container) {
+                container.innerHTML = `
+                    <div class="fade-in space-y-8">
+                        <div class="text-center py-10 bg-white rounded-2xl shadow-sm border border-stone-100">
+                            <h1 class="text-3xl font-bold text-emerald-900 mb-2">Penerapan SOP & Pelayanan Prima</h1>
+                            <p class="text-stone-500 max-w-xl mx-auto">Dashboard Interaktif BMT Marhamah Wonosobo Cabang Leksono</p>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="bg-white p-4 rounded-xl border border-stone-100 text-center">
+                                <p class="text-xs text-stone-400 font-bold uppercase">Aset</p>
+                                <p class="text-xl font-bold text-emerald-700">${this.data.financials.assets}</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-stone-100 text-center">
+                                <p class="text-xs text-stone-400 font-bold uppercase">Simpanan</p>
+                                <p class="text-xl font-bold text-emerald-700">${this.data.financials.savings}</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-stone-100 text-center">
+                                <p class="text-xs text-stone-400 font-bold uppercase">Pembiayaan</p>
+                                <p class="text-xl font-bold text-emerald-700">${this.data.financials.financing}</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-stone-100 text-center">
+                                <p class="text-xs text-stone-400 font-bold uppercase">SHU</p>
+                                <p class="text-xl font-bold text-emerald-700">${this.data.financials.shu}</p>
+                            </div>
+                        </div>
+                        <div class="bg-emerald-600 text-white p-6 rounded-2xl shadow-lg flex flex-col md:flex-row items-center gap-6">
+                            <div class="flex-grow">
+                                <h2 class="text-xl font-bold mb-2">Baru: ✨ Simulasi Berbasis AI</h2>
+                                <p class="text-emerald-50 opacity-90 text-sm">Berlatihlah menangani anggota (nasabah) menggunakan modul AI simulator yang ditenagai oleh Gemini API.</p>
+                            </div>
+                            <button onclick="app.navigate('gemini')" class="bg-white text-emerald-700 px-6 py-2 rounded-full font-bold hover:bg-emerald-50 transition-colors">Coba Sekarang</button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderProfile: function(container) {
+                container.innerHTML = `<div class="fade-in space-y-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100">
+                        <h2 class="text-xl font-bold text-emerald-900 mb-4">Visi & Misi</h2>
+                        <div class="bg-emerald-50 p-4 rounded-lg border-l-4 border-emerald-600 mb-4">
+                            <p class="italic text-emerald-900">"${this.data.vision}"</p>
+                        </div>
+                        <ul class="space-y-2">
+                            ${this.data.missions.map(m => `<li class="flex gap-2 text-stone-700"><span class="text-emerald-500">✓</span> ${m}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>`;
+            },
+
+            renderProducts: function(container) {
+                container.innerHTML = `<div class="fade-in space-y-6">
+                    <h2 class="text-2xl font-bold text-emerald-900">Produk Layanan</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${this.data.products.map(p => `
+                            <div class="bg-white p-5 rounded-xl border border-stone-100 shadow-sm">
+                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-stone-100 text-stone-500 mb-2 inline-block">${p.type}</span>
+                                <h3 class="font-bold text-lg text-emerald-800">${p.name}</h3>
+                                <p class="text-sm text-stone-600">${p.desc}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>`;
+            },
+
+            renderSOP: function(container) {
+                const active = this.data.sops[this.state.activeSopCategory];
+                container.innerHTML = `<div class="fade-in space-y-6 max-w-2xl mx-auto">
+                    <div class="flex justify-center gap-2 mb-4">
+                        ${Object.keys(this.data.sops).map(k => `
+                            <button onclick="app.setSopCategory('${k}')" class="px-4 py-2 rounded-full text-xs font-bold transition-all ${this.state.activeSopCategory === k ? 'bg-emerald-600 text-white' : 'bg-white text-stone-500 border border-stone-200'}">${this.data.sops[k].title}</button>
+                        `).join('')}
+                    </div>
+                    <div class="bg-white p-8 rounded-2xl shadow-sm border border-emerald-100 text-center">
+                        <div class="text-5xl mb-4">${active.icon}</div>
+                        <h3 class="text-2xl font-bold text-stone-800 mb-6">${active.title}</h3>
+                        <div class="text-left space-y-4">
+                            ${active.steps.map((s, i) => `
+                                <div class="flex gap-4">
+                                    <div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0">${i+1}</div>
+                                    <p class="text-stone-700 text-sm">${s}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>`;
+            },
+
+            setSopCategory: function(k) {
+                this.state.activeSopCategory = k;
+                this.renderSOP(document.getElementById('main-content'));
+            },
+
+            renderAnalytics: function(container) {
+                container.innerHTML = `
+                    <div class="fade-in space-y-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h2 class="text-xl font-bold text-emerald-900 mb-2">Kinerja ZISWAF</h2>
+                            <p class="text-sm text-stone-500 mb-6">Perbandingan Perolehan Dana Sosial (2016 vs 2017)</p>
+                            <div class="chart-container">
+                                <canvas id="analyticsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                setTimeout(() => {
+                    const ctx = document.getElementById('analyticsChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: this.data.zisData.labels,
+                            datasets: [
+                                { label: '2016', data: this.data.zisData.perolehan2016, backgroundColor: '#94a3b8' },
+                                { label: '2017', data: this.data.zisData.perolehan2017, backgroundColor: '#059669' }
+                            ]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false }
+                    });
+                }, 100);
+            },
+
+            // --- ✨ GEMINI API FEATURES ---
+
+            renderGemini: function(container) {
+                container.innerHTML = `
+                    <div class="fade-in space-y-8 max-w-4xl mx-auto">
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-emerald-100">
+                            <h2 class="text-2xl font-bold text-emerald-900 mb-2 flex items-center gap-2">✨ Laboratorium AI</h2>
+                            <p class="text-stone-600 text-sm">Gunakan kecerdasan buatan untuk menganalisis laporan atau mensimulasikan layanan CS.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- FEATURE 1: ASISTEN CERDAS -->
+                            <div class="bg-white p-6 rounded-2xl border border-stone-100 shadow-sm flex flex-col h-[500px]">
+                                <h3 class="font-bold text-lg text-emerald-800 mb-4 flex items-center gap-2">🤖 Asisten Cerdas</h3>
+                                <div id="chat-container" class="flex-grow overflow-y-auto space-y-4 mb-4 text-sm pr-2">
+                                    <div class="chat-bubble-ai p-3 text-stone-700">Halo! Saya asisten cerdas BMT Marhamah. Anda bisa bertanya tentang data ZISWAF, produk, atau prosedur SOP kami. Apa yang ingin Anda ketahui?</div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <input type="text" id="chat-input" placeholder="Tanya tentang data atau produk..." class="flex-grow bg-stone-50 border border-stone-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <button onclick="app.sendMessage()" id="chat-btn" class="bg-emerald-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-emerald-700 transition-colors">➤</button>
+                                </div>
+                            </div>
+
+                            <!-- FEATURE 2: SIMULATOR PELATIHAN -->
+                            <div class="bg-white p-6 rounded-2xl border border-stone-100 shadow-sm flex flex-col h-[500px]">
+                                <h3 class="font-bold text-lg text-emerald-800 mb-4 flex items-center gap-2">🎯 Simulator Pelatihan CS</h3>
+                                <div id="sim-container" class="flex-grow overflow-y-auto space-y-4 mb-4 text-sm pr-2">
+                                    ${!this.state.simulationMode ? 
+                                        `<div class="text-center py-10">
+                                            <p class="text-stone-500 mb-4">Pilih skenario untuk mulai berlatih:</p>
+                                            <div class="flex flex-col gap-2">
+                                                <button onclick="app.startSimulation('complaint')" class="bg-emerald-50 text-emerald-700 py-2 px-4 rounded-lg font-bold border border-emerald-100 hover:bg-emerald-100">Nasabah Marah (Keluhan)</button>
+                                                <button onclick="app.startSimulation('product')" class="bg-emerald-50 text-emerald-700 py-2 px-4 rounded-lg font-bold border border-emerald-100 hover:bg-emerald-100">Tanya Produk Simpanan</button>
+                                                <button onclick="app.startSimulation('opening')" class="bg-emerald-50 text-emerald-700 py-2 px-4 rounded-lg font-bold border border-emerald-100 hover:bg-emerald-100">Buka Rekening Baru</button>
+                                            </div>
+                                        </div>` : 
+                                        `<div id="sim-log" class="space-y-4"></div>`
+                                    }
+                                </div>
+                                ${this.state.simulationMode ? 
+                                    `<div class="flex gap-2">
+                                        <input type="text" id="sim-input" placeholder="Ketik respons Anda..." class="flex-grow bg-stone-50 border border-stone-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <button onclick="app.sendSimMessage()" id="sim-btn" class="bg-emerald-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-emerald-700 transition-colors">➤</button>
+                                    </div>
+                                    <button onclick="app.resetSimulation()" class="text-[10px] text-stone-400 mt-2 hover:text-red-500 transition-colors">Mulai Ulang Skenario</button>` : ''
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                if (this.state.simulationMode) {
+                    this.updateSimLog();
+                }
+            },
+
+            // --- GEMINI API CALL LOGIC ---
+
+            async callGemini(prompt, systemInstruction) {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    systemInstruction: { parts: [{ text: systemInstruction }] }
+                };
+
+                let delay = 1000;
+                for (let i = 0; i < 5; i++) {
+                    try {
+                        const response = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        const data = await response.json();
+                        if (data.candidates && data.candidates[0].content.parts[0].text) {
+                            return data.candidates[0].content.parts[0].text;
+                        }
+                    } catch (e) {
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2;
+                    }
+                }
+                return "Maaf, saya sedang mengalami kendala koneksi. Silakan coba sesaat lagi.";
+            },
+
+            // --- ASISTEN CERDAS LOGIC ---
+
+            async sendMessage() {
+                const input = document.getElementById('chat-input');
+                const btn = document.getElementById('chat-btn');
+                const text = input.value.trim();
+                if (!text) return;
+
+                const chatContainer = document.getElementById('chat-container');
+                chatContainer.innerHTML += `<div class="chat-bubble-user p-3 text-stone-800 self-end ml-10">${text}</div>`;
+                input.value = '';
+                btn.disabled = true;
+
+                const systemPrompt = `Anda adalah asisten cerdas untuk aplikasi BMT Marhamah Wonosobo Cabang Leksono.
+                Berikut data laporan yang Anda ketahui:
+                - Keuangan 2017: Aset ${this.data.financials.assets}, Simpanan ${this.data.financials.savings}, SHU ${this.data.financials.shu}.
+                - Produk: ${JSON.stringify(this.data.products)}.
+                - SOP Layanan: ${JSON.stringify(this.data.sops.layanan.steps)}.
+                - Data ZISWAF 2017: Zakat Rp 379jt, Infaq Rp 910jt, Wakaf Rp 410jt (naik tajam).
+                Jawablah pertanyaan user dengan sopan dan informatif dalam Bahasa Indonesia.`;
+
+                const response = await this.callGemini(text, systemPrompt);
+                chatContainer.innerHTML += `<div class="chat-bubble-ai p-3 text-stone-700 mr-10">${response}</div>`;
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+                btn.disabled = false;
+            },
+
+            // --- SIMULATOR CS LOGIC ---
+
+            async startSimulation(type) {
+                this.state.simulationMode = true;
+                this.state.simScenario = type;
+                this.state.simHistory = [];
+                this.renderGemini(document.getElementById('main-content'));
+
+                const simContainer = document.getElementById('sim-log');
+                const scenarioPrompts = {
+                    complaint: "Mulai skenario sebagai anggota yang marah karena saldo tabungannya tidak sesuai. Tampilkan dialog kemarahan Anda sebagai nasabah pertama kali.",
+                    product: "Mulai skenario sebagai calon anggota yang ingin bertanya produk simpanan terbaik untuk masa depan anaknya.",
+                    opening: "Mulai skenario sebagai nasabah baru yang baru pertama kali masuk ke kantor BMT dan ingin membuka rekening."
+                };
+
+                const systemPrompt = `Anda sedang berperan sebagai Anggota (Nasabah) BMT Marhamah. 
+                Tugas Anda adalah mengetes kemampuan Customer Service (CS).
+                Data SOP BMT Marhamah: ${JSON.stringify(this.data.sops.layanan.steps)}.
+                User akan berperan sebagai CS. Berikan respons singkat maksimal 2 kalimat.
+                Setelah user membalas, jika responsnya baik sesuai SOP (salam, senyum, sopan), berikan apresiasi kecil di dalam dialog Anda.
+                Skenario: ${scenarioPrompts[type]}`;
+
+                const initialMsg = await this.callGemini("Halo, silakan mulai dialog skenario pertama Anda.", systemPrompt);
+                this.state.simHistory.push({ role: 'ai', text: initialMsg });
+                this.updateSimLog();
+            },
+
+            async sendSimMessage() {
+                const input = document.getElementById('sim-input');
+                const btn = document.getElementById('sim-btn');
+                const text = input.value.trim();
+                if (!text) return;
+
+                this.state.simHistory.push({ role: 'user', text: text });
+                this.updateSimLog();
+                input.value = '';
+                btn.disabled = true;
+
+                const systemPrompt = `Anda adalah nasabah BMT Marhamah dalam simulasi pelatihan CS.
+                Evaluasi tindakan user (CS) berdasarkan SOP:
+                1. Apakah memberi salam/senyum?
+                2. Apakah sopan?
+                3. Apakah solutif?
+                Jika user sudah melakukan SOP dengan benar, selesaikan simulasi dengan bahagia. Jika belum, tetaplah pada peran Anda (marah/bingung).
+                Skenario: ${this.state.simScenario}.
+                Berikan dialog Anda sebagai nasabah.`;
+
+                const response = await this.callGemini(text, systemPrompt);
+                this.state.simHistory.push({ role: 'ai', text: response });
+                this.updateSimLog();
+                btn.disabled = false;
+            },
+
+            updateSimLog() {
+                const log = document.getElementById('sim-log');
+                if (!log) return;
+                log.innerHTML = this.state.simHistory.map(h => `
+                    <div class="${h.role === 'ai' ? 'chat-bubble-ai mr-10' : 'chat-bubble-user ml-10'} p-3 text-stone-700">
+                        <span class="text-[10px] font-bold block mb-1 uppercase opacity-50">${h.role === 'ai' ? 'Anggota (Nasabah)' : 'CS (Anda)'}</span>
+                        ${h.text}
+                    </div>
+                `).join('');
+                const container = document.getElementById('sim-container');
+                container.scrollTop = container.scrollHeight;
+            },
+
+            resetSimulation() {
+                this.state.simulationMode = false;
+                this.state.simScenario = null;
+                this.state.simHistory = [];
+                this.renderGemini(document.getElementById('main-content'));
+            }
+        };
+
+        window.onload = () => app.init();
+    </script>
+</body>
+</html>
